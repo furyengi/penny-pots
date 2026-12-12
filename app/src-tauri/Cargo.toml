@@ -1,0 +1,19 @@
+[package]
+name = "penny-pots"
+description = "Penny Pots: a savings app with demo money only"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "penny_pots_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde_json.workspace = true
+chrono.workspace = true
+pennypots-core.workspace = true

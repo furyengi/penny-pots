@@ -1,0 +1,4 @@
+target/
+app/src-tauri/gen/android/
+app/src-tauri/gen/apple/
+*.db
