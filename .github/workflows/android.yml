@@ -53,7 +53,8 @@ jobs:
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
           # When the built-in screens last changed: the app only takes
           # downloaded screen updates newer than this.
-          export PENNY_UI_VERSION=$(git log -1 --format=%ct -- app/ui)
+          export PENNY_UI_VERSION=$(git -C "$GITHUB_WORKSPACE" log -1 --format=%ct -- app/ui)
+          test -n "$PENNY_UI_VERSION"
           echo "Built-in screens version: $PENNY_UI_VERSION"
           tauri android build --apk --target aarch64 armv7 --ci
 
