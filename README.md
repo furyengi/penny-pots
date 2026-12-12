@@ -98,7 +98,23 @@ cargo run -p penny-pots
 On Linux this needs the WebKitGTK dev packages (`libwebkit2gtk-4.1-dev` and
 friends, see tauri.app's prerequisites).
 
-## Run it on your Android phone
+## Get the APK (no setup)
+
+Every push to `main` builds an installable APK on GitHub (see
+`.github/workflows/android.yml`). It runs on 64-bit and 32-bit ARM phones,
+Android 7 or newer.
+
+1. Open the repo's **Actions** tab, pick the newest **Android APK** run, and
+   download **PennyPots-demo-apk** under Artifacts (you need to be signed in).
+2. Unzip it to get `PennyPots-demo.apk`.
+3. Tap the APK on your phone. Android asks you to allow installs from that app
+   (your browser or Files); allow it, then tap **Install**.
+
+Each build is signed with a fresh throwaway key unless the repo has the secrets
+`ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD`, so uninstall the old
+copy before installing a newer build.
+
+## Build it for Android yourself
 
 One-time setup on your computer:
 
