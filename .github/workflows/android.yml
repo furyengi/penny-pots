@@ -3,9 +3,15 @@
 # "Artifacts" box.
 name: Android APK
 
+# Screen-only changes (app/ui) reach installed apps through the "Screens
+# update" workflow instead, so they don't need a new APK.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "app/ui/**"
+      - "docs/**"
+      - "README.md"
   workflow_dispatch:
 
 jobs:
@@ -14,6 +20,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-java@v4
         with:
@@ -43,6 +51,10 @@ jobs:
         working-directory: app/src-tauri
         run: |
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          # When the built-in screens last changed: the app only takes
+          # downloaded screen updates newer than this.
+          export PENNY_UI_VERSION=$(git log -1 --format=%ct -- app/ui)
+          echo "Built-in screens version: $PENNY_UI_VERSION"
           tauri android build --apk --target aarch64 armv7 --ci
 
       # Android only installs signed apps. If the repo has the secrets

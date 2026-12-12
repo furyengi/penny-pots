@@ -17,3 +17,5 @@ tauri = { version = "2", features = [] }
 serde_json.workspace = true
 chrono.workspace = true
 pennypots-core.workspace = true
+serde.workspace = true
+ureq = { version = "2", default-features = false, features = ["tls"] }

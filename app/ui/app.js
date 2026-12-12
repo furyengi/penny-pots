@@ -376,6 +376,7 @@ function settingsSheet() {
     ${menuRow("spend", "Pretend card spend", "Try round-ups")}
     ${menuRow("roundup", "Round-ups", rp ? esc(`To ${rp.name}, up to the next ${money(S.roundup.to)}`) : "Off")}
     ${menuRow("currency", "Currency symbol", esc(S.currency))}
+    ${window.PennyUpdates && window.PennyUpdates.available ? menuRow("check-updates", "Check for updates", esc(updatesLabel())) : ""}
     ${menuRow("sample", "Load sample pots", "")}
     ${menuRow("export", "Export data", "JSON")}
     ${menuRow("reset", `<span style="color:var(--bad)">Reset demo</span>`, "Start again with welcome money")}
@@ -405,6 +406,31 @@ function confirmSheet(title, text, button, onYes) {
   openSheet(`<h3>${esc(title)}</h3><p class="hint">${esc(text)}</p>
     <div class="cta-row" style="margin:0"><button type="button" class="btn light" data-act="sheet-cancel">Cancel</button>
     <button type="submit" class="btn danger">${esc(button)}</button></div>`, onYes);
+}
+
+function updatesLabel() {
+  const U = window.PennyUpdates;
+  if (U.pending) return "Update ready, tap to load it";
+  return U.version ? `Screens updated ${niceDate(new Date(U.version * 1000).toISOString())}` : "Built-in screens";
+}
+
+async function checkUpdates() {
+  const U = window.PennyUpdates;
+  if (U.pending) return location.reload();
+  toast("Checking for updates…");
+  try {
+    const r = await U.check();
+    if (r.updated) {
+      toast("Update downloaded. Loading it now");
+      setTimeout(() => location.reload(), 900);
+    } else if (r.needs_new_app) {
+      toast("The newest update needs a newer version of the app", true);
+    } else {
+      toast("You're up to date");
+    }
+  } catch (e) {
+    toast(String(e), true);
+  }
 }
 
 async function exportData() {
@@ -468,6 +494,7 @@ document.addEventListener("click", async (e) => {
     case "settings": return settingsSheet();
     case "roundup": return roundupSheet();
     case "currency": return currencySheet();
+    case "check-updates": return checkUpdates();
     case "sample": return act("seed_sample", {});
     case "export": return exportData();
     case "copy-export":
@@ -508,6 +535,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) act(
   try {
     S = await call("state");
     render();
+    window.__pennyReady = true; // boot.js waits for this before trusting an update
   } catch (e) {
     document.body.innerHTML = `<p style="padding:20px">Couldn't start: ${esc(e)}</p>`;
   }

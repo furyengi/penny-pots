@@ -51,7 +51,11 @@ crates/core/     all logic and storage (pure Rust, 23 tests)
   api.rs         one `call(cmd, args)` used by both the app and the browser preview
 crates/cli/      `pennypots`: the same account from a terminal, plus `serve`
 app/ui/          the screens (plain HTML/CSS/JS, no build step)
+  boot.js        starts the screens; runs a downloaded update if there is one
 app/src-tauri/   Tauri 2 app: one command that hands each action to the core
+  updates.rs     downloads screen updates, with trial and rollback (3 tests)
+scripts/         make_ui_update.py packs app/ui into ui.json
+.github/         workflows: build the APK, publish screen updates
 ```
 
 Money never uses floats. Every action is checked in full before anything
@@ -113,6 +117,33 @@ Android 7 or newer.
 Each build is signed with a fresh throwaway key unless the repo has the secrets
 `ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD`, so uninstall the old
 copy before installing a newer build.
+
+## Updates without a new APK
+
+The screens (everything in `app/ui`) update over the internet, so most changes
+reach installed apps without installing a new APK:
+
+1. Change files in `app/ui` and push to `main`.
+2. The **Screens update** workflow packs them into `ui.json` on the
+   `ui-updates` branch.
+3. A few seconds after the app opens, it downloads `ui.json` if it's newer and
+   says "An update is ready". The new screens load the next time the app
+   opens. **Settings → Check for updates** fetches and loads it straight away.
+
+Safety nets: an update is only used if it's newer than the screens built into
+the app and doesn't need commands the app lacks (`API_VERSION` in
+`crates/core/src/lib.rs`; raise it when the screens start using a new
+command). The first run of an update is a trial: if the screens don't start
+within 8 seconds, the app goes back to its built-in screens and never loads
+that update again.
+
+What still needs a new APK: changes to the Rust code (savings logic, storage,
+the updater itself). Those push to `main` and build a new APK as above.
+
+The app downloads from `raw.githubusercontent.com`, which only works while the
+repo is **public**. Anyone who can push to the repo can change what installed
+apps run, so keep push access to people you trust. The address is
+`UPDATE_URL` in `app/src-tauri/src/updates.rs`.
 
 ## Build it for Android yourself
 

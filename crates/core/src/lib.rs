@@ -4,6 +4,11 @@
 // Tests write amounts as naira_kobo (50_000_00 = ₦50,000.00).
 #![cfg_attr(test, allow(clippy::inconsistent_digit_grouping))]
 
+/// Version of the commands the screens can call (see `api`). Raise it when a
+/// screen update starts using a command that older apps don't have, so those
+/// apps keep their current screens instead of loading ones they can't run.
+pub const API_VERSION: u32 = 1;
+
 pub mod api;
 pub mod ledger;
 pub mod money;

@@ -1,0 +1,46 @@
+# Publishes the screens (app/ui) as ui.json on the `ui-updates` branch.
+# Installed apps download it and switch to the new screens on their next start,
+# with no new APK. Changes to the Rust code still need a new APK.
+name: Screens update
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/ui/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screens-update
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Pack the screens
+        run: |
+          VERSION=$(git log -1 --format=%ct -- app/ui)
+          echo "Screens version: $VERSION"
+          python3 scripts/make_ui_update.py "$VERSION" > "$RUNNER_TEMP/ui.json"
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print('api', d['api'], 'files', sorted(d['files']))" "$RUNNER_TEMP/ui.json"
+
+      - name: Publish to the ui-updates branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir "$RUNNER_TEMP/pub" && cd "$RUNNER_TEMP/pub"
+          git init -q -b ui-updates
+          cp "$RUNNER_TEMP/ui.json" .
+          printf '%s\n' "# Penny Pots screen updates" "" "Made by the Screens update workflow from main. Installed apps download ui.json." > README.md
+          git add . 
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Screens update from ${GITHUB_SHA::7}"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ui-updates

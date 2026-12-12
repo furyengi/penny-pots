@@ -238,7 +238,7 @@ fn serve(app: &mut App, host: &str, port: u16) -> Result<(), String> {
             host
         }
     );
-    let files: [(&str, &str, &str); 3] = [
+    let files: [(&str, &str, &str); 4] = [
         (
             "/",
             include_str!("../../../app/ui/index.html"),
@@ -247,6 +247,11 @@ fn serve(app: &mut App, host: &str, port: u16) -> Result<(), String> {
         (
             "/app.js",
             include_str!("../../../app/ui/app.js"),
+            "text/javascript; charset=utf-8",
+        ),
+        (
+            "/boot.js",
+            include_str!("../../../app/ui/boot.js"),
             "text/javascript; charset=utf-8",
         ),
         (
